@@ -1,10 +1,10 @@
 .PHONY: link test
 
 link:
-	ruff check .
+	uv run ruff check .
 
 run:
 	uv run main.py
 
 test:
-	pytest
+	uv run pytest
