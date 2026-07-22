@@ -3,16 +3,18 @@ import os
 
 from tqdm import tqdm
 from typing import List
+from pathlib import PurePath, Path
 
 _offsets_ = [
+    0,
     100_000_000,
     200_000_000,
-    300_000_000,
+    # 300_000_000,
 ]
 
 _ratios_ = [0.2, 0.3, 0.4]
 
-_dataset_name_ = [
+_dataset_name_s = [
     "application_train.csv",
     "bureau.csv",
     "bureau_balance.csv",
@@ -22,8 +24,15 @@ _dataset_name_ = [
     "previous_application.csv",
 ]
 
-_root_ = "../data/home-credit-default-risk/"
+# _root_ = "./data/home-credit-default-risk/"
+__ROOT = Path(__file__).resolve().parents[2]
+__INPUT_ROOT = PurePath(__ROOT, "data/home-credit-default-risk")
+__OUTPUT_ROOT = PurePath(__ROOT, "data/home-credit-default-risk-augmented")
+print("input root:", __INPUT_ROOT)
+
 _chunk_size = 200_0000
+
+Path(__OUTPUT_ROOT).mkdir(parents=True, exist_ok=True)
 
 
 def augmented_dataframe_chunk(
@@ -49,18 +58,18 @@ def augmented_dataframe_chunk(
 
 def augmented_dataset(
     df_name: str,
-    root: str,
+    input_root: PurePath,
+    output_root: PurePath,
     offsets: List[int],
-    ratios: List[int],
+    ratios: List[float],
     chunksize: int,
-    output_dir: str = "home-credit-default-risk-augmented",
 ):
     """increase all dataframe"""
     header = True
 
     for offset, ratio in zip(offsets, ratios):
         df_chunks = pd.read_csv(
-            os.path.join(root, df_name),
+            PurePath(input_root, df_name),
             chunksize=chunksize,
             low_memory=False,
         )
@@ -69,7 +78,7 @@ def augmented_dataset(
                 chunk, offset=offset, ratio=ratio
             )
             chunk_augmented.to_csv(
-                os.path.join(output_dir, df_name), header=header, mode="a", index=False
+                os.path.join(output_root, df_name), header=header, mode="a", index=False
             )
             # print(f"Chunk No {i} done !")
             header = False
@@ -78,10 +87,11 @@ def augmented_dataset(
 
 
 # process all files
-for dataset_name in _dataset_name_:
+for dataset_name in _dataset_name_s:
     augmented_dataset(
         df_name=dataset_name,
-        root=_root_,
+        input_root=__INPUT_ROOT,
+        output_root=__OUTPUT_ROOT,
         offsets=_offsets_,
         ratios=_ratios_,
         chunksize=_chunk_size,
