@@ -1,3 +1,3 @@
-# Credit scoring engine
+# Credit data platform
 
-This projet is about to desing a robuste, scalable credit scoring engine.
+This projet is about to design a robuste, scalable credit data platform.
